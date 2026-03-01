@@ -1,0 +1,93 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Edit Exam</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'exam_list' %}">Exams</a></li>
+                        <li class="breadcrumb-item active">Edit Exam</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5 class="form-title"><span>Exam Information</span></h5>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Exam Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="name" value="{{ exam.name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Exam Type <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="exam_type" required>
+                                            <option value="">Select Type</option>
+                                            <option value="midterm" {% if exam.exam_type == 'midterm' %}selected{% endif %}>Mid Term</option>
+                                            <option value="final" {% if exam.exam_type == 'final' %}selected{% endif %}>Final</option>
+                                            <option value="quarterly" {% if exam.exam_type == 'quarterly' %}selected{% endif %}>Quarterly</option>
+                                            <option value="monthly" {% if exam.exam_type == 'monthly' %}selected{% endif %}>Monthly Test</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Class <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="class_name" value="{{ exam.class_name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" name="start_date" value="{{ exam.start_date|date:'Y-m-d' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>End Date <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" name="end_date" value="{{ exam.end_date|date:'Y-m-d' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Description</label>
+                                        <textarea class="form-control" name="description" rows="4">{{ exam.description }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" {% if exam.is_active %}checked{% endif %}>
+                                            <label class="custom-control-label" for="is_active">Active</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Update Exam</button>
+                                    <a href="{% url 'exam_list' %}" class="btn btn-secondary">Cancel</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

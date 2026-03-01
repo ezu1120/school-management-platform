@@ -1,0 +1,162 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+<div class="content container-fluid">
+
+<div class="page-header">
+<div class="row">
+<div class="col-sm-12">
+<h3 class="page-title">Welcome{% if teacher %}, {{ teacher.full_name }}{% endif %}!</h3>
+<ul class="breadcrumb">
+<li class="breadcrumb-item"><a href="{% url 'index' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Teacher Dashboard</li>
+</ul>
+</div>
+</div>
+</div>
+
+{% if teacher %}
+<!-- Teacher Info Card -->
+<div class="row mb-4">
+<div class="col-md-12">
+<div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+<div class="card-body">
+<div class="row align-items-center">
+<div class="col-md-2 text-center">
+{% if teacher.profile_image %}
+<img src="{{ teacher.profile_image.url }}" alt="Teacher" class="rounded-circle" style="width: 100px; height: 100px; border: 3px solid white;">
+{% else %}
+<div class="rounded-circle" style="width: 100px; height: 100px; background: white; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+<i class="fas fa-user-tie" style="font-size: 48px; color: #667eea;"></i>
+</div>
+{% endif %}
+</div>
+<div class="col-md-10">
+<h4 style="margin: 0; color: white;">{{ teacher.full_name }}</h4>
+<p style="margin: 5px 0 0 0; opacity: 0.9;">
+Employee ID: {{ teacher.employee_id }} | Department: {{ teacher.department.name|default:"Not Assigned" }} | Experience: {{ teacher.experience_years }} years
+</p>
+<p style="margin: 5px 0 0 0; opacity: 0.9;">
+Qualification: {{ teacher.qualification }}
+</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+{% endif %}
+
+<div class="row">
+<div class="col-xl-3 col-sm-6 col-12 d-flex">
+<div class="card bg-nine w-100">
+<div class="card-body">
+<div class="db-widgets d-flex justify-content-between align-items-center">
+<div class="db-icon">
+<i class="fas fa-user-graduate"></i>
+</div>
+<div class="db-info">
+<h3>{{ total_students }}</h3>
+<h6>Total Students</h6>
+</div>
+</div>
+</div>
+</div>
+</div>
+{% if teacher %}
+<div class="col-xl-3 col-sm-6 col-12 d-flex">
+<div class="card bg-seven w-100">
+<div class="card-body">
+<div class="db-widgets d-flex justify-content-between align-items-center">
+<div class="db-icon">
+<i class="fas fa-book"></i>
+</div>
+<div class="db-info">
+<h3>{{ teacher.subjects.count }}</h3>
+<h6>My Subjects</h6>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-xl-3 col-sm-6 col-12 d-flex">
+<div class="card bg-five w-100">
+<div class="card-body">
+<div class="db-widgets d-flex justify-content-between align-items-center">
+<div class="db-icon">
+<i class="fas fa-building"></i>
+</div>
+<div class="db-info">
+<h3>{{ teacher.department.name|default:"N/A"|truncatewords:2 }}</h3>
+<h6>Department</h6>
+</div>
+</div>
+</div>
+</div>
+</div>
+{% endif %}
+<div class="col-xl-3 col-sm-6 col-12 d-flex">
+<div class="card bg-six w-100">
+<div class="card-body">
+<div class="db-widgets d-flex justify-content-between align-items-center">
+<div class="db-icon">
+<i class="fas fa-bell"></i>
+</div>
+<div class="db-info">
+<h3>{{ unread_notification_count }}</h3>
+<h6>Notifications</h6>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="row">
+<div class="col-12 col-lg-12 col-xl-8 d-flex">
+<div class="card flex-fill">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col-6">
+<h5 class="card-title">Quick Actions</h5>
+</div>
+</div>
+</div>
+<div class="card-body">
+<div class="row">
+<div class="col-md-6 mb-3">
+<a href="{% url 'student_list' %}" class="btn btn-primary btn-block">
+<i class="fas fa-list"></i> View All Students
+</a>
+</div>
+<div class="col-md-6 mb-3">
+<a href="{% url 'enter_results' %}" class="btn btn-success btn-block">
+<i class="fas fa-edit"></i> Enter Student Results
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<footer>
+<p>Copyright © 2026 Student Management System.</p>
+</footer>
+
+</div>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/plugins/slimscroll/jquery.slimscroll.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

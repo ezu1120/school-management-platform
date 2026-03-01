@@ -1,0 +1,357 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+   
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>Preskool - Dashboard</title>
+    <link rel="shortcut icon" href="{% static 'assets/img/favicon.png' %}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;1,400&amp;display=swap">
+    <link rel="stylesheet" href="{% static 'assets/plugins/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/custom-crud.css' %}">
+</head>
+
+<body>
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <a href="{% if user.is_admin %}{% url 'admin_dashboard' %}{% elif user.is_teacher %}{% url 'teacher_dashboard' %}{% elif user.is_student %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="logo">
+                    <span class="logo-text-header">Preskool</span>
+                </a>
+            </div>
+            <a href="javascript:void(0);" id="toggle_btn">
+                <i class="fas fa-align-left"></i>
+            </a>
+            <div class="top-nav-search">
+                <form>
+                    <input type="text" class="form-control" placeholder="Search here">
+                    <button class="btn" type="submit"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+            <a class="mobile_btn" id="mobile_btn">
+                <i class="fas fa-bars"></i>
+            </a>
+
+            <ul class="nav user-menu">
+                <li class="nav-item dropdown noti-dropdown">
+                    <a href="#" class="dropdown-toggle nav-link notification-bell" data-toggle="dropdown">
+                        <i class="far fa-bell"></i>
+                        {% if unread_notification_count > 0 %}
+                            <span class="badge badge-pill notification-badge">{{ unread_notification_count }}</span>
+                        {% endif %}
+                    </a>
+                    <div class="dropdown-menu notifications">
+                        <div class="topnav-dropdown-header">
+                            <span class="notification-title">
+                                <i class="fas fa-bell mr-2"></i>Notifications
+                            </span>
+                            <a href="javascript:void(0)" class="clear-noti">
+                                <i class="fas fa-check-double"></i> Clear All
+                            </a>
+                        </div>
+                        <div class="noti-content">
+                            <ul class="notification-list">
+                                {% if unread_notification %}
+                                    {% for notification in unread_notification %}
+                                    <li class="notification-message">
+                                        <a href="#">
+                                            <div class="media">
+                                                <span class="avatar avatar-sm">
+                                                    <div class="avatar-placeholder">
+                                                        <i class="fas fa-user"></i>
+                                                    </div>
+                                                </span>
+                                                <div class="media-body">
+                                                    <p class="noti-details">
+                                                        <span class="noti-title">{{ notification.user.username }}</span> 
+                                                        {{ notification.message }}
+                                                    </p>
+                                                    <p class="noti-time">
+                                                        <i class="far fa-clock"></i>
+                                                        <span class="notification-time">{{ notification.created_at|timesince }} ago</span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    {% endfor %}
+                                {% else %}
+                                    <li class="notification-empty">
+                                        <div class="empty-state">
+                                            <i class="far fa-bell-slash"></i>
+                                            <p>No new notifications</p>
+                                        </div>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div class="topnav-dropdown-footer">
+                            <a href="#">
+                                <i class="fas fa-list"></i> View all Notifications
+                            </a>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item dropdown has-arrow">
+                    <a href="#" class="dropdown-toggle nav-link user-profile-link" data-toggle="dropdown">
+                        <span class="user-img">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </span>
+                    </a>
+                    <div class="dropdown-menu user-dropdown">
+                        <div class="user-header">
+                            <div class="avatar avatar-lg">
+                                <div class="user-avatar-large">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </div>
+                            <div class="user-text">
+                                <h6>{% if user.is_authenticated %}{{ user.username }}{% else %}Guest{% endif %}</h6>
+                                <p class="text-muted mb-0">
+                                    {% if user.is_authenticated %}
+                                        {% if user.is_admin %}
+                                            <span class="role-badge admin-badge">
+                                                <i class="fas fa-shield-alt"></i> Administrator
+                                            </span>
+                                        {% elif user.is_teacher %}
+                                            <span class="role-badge teacher-badge">
+                                                <i class="fas fa-chalkboard-teacher"></i> Teacher
+                                            </span>
+                                        {% elif user.is_student %}
+                                            <span class="role-badge student-badge">
+                                                <i class="fas fa-user-graduate"></i> Student
+                                            </span>
+                                        {% else %}
+                                            <span class="role-badge user-badge">
+                                                <i class="fas fa-user"></i> User
+                                            </span>
+                                        {% endif %}
+                                    {% else %}
+                                        Guest
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="user-menu-items">
+                            <a class="dropdown-item" href="profile.html">
+                                <i class="fas fa-user-circle"></i>
+                                <span>My Profile</span>
+                            </a>
+                            <a class="dropdown-item" href="inbox.html">
+                                <i class="fas fa-envelope"></i>
+                                <span>Inbox</span>
+                                <span class="inbox-badge">3</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item logout-item" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-inner slimscroll">
+                <!-- Sidebar Logo Section -->
+                <div class="sidebar-logo">
+                    <a href="{% if user.is_admin %}{% url 'admin_dashboard' %}{% elif user.is_teacher %}{% url 'teacher_dashboard' %}{% elif user.is_student %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="logo-link">
+                        <i class="fas fa-graduation-cap logo-icon"></i>
+                        <span class="logo-text">Preskool</span>
+                    </a>
+                </div>
+                
+                <div id="sidebar-menu" class="sidebar-menu">
+                    <ul>
+                        <li class="menu-title">
+                            <span>Main Menu</span>
+                        </li>
+
+                        <!-- Dashboard Section - All Users -->
+                        {% if user.is_authenticated %}
+                        <li class="submenu active">
+                            <a href="#"><i class="fas fa-tachometer-alt"></i> <span> Dashboard</span> <span class="menu-arrow"></span></a>
+                            <ul>
+                                {% if user.is_admin %}
+                                <li><a href="{% url 'admin_dashboard' %}">Admin Dashboard</a></li>
+                                {% endif %}
+                                {% if user.is_teacher %}
+                                <li><a href="{% url 'teacher_dashboard' %}">Teacher Dashboard</a></li>
+                                {% endif %}
+                                {% if user.is_student %}
+                                <li><a href="{% url 'dashboard' %}">Student Dashboard</a></li>
+                                {% endif %}
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        <!-- Students Section - Admin and Teachers only -->
+                        {% if user.is_admin or user.is_teacher %}
+                        <li class="submenu">
+                            <a href="#"><i class="fas fa-user-graduate"></i> <span> Students</span> <span class="menu-arrow"></span></a>
+                            <ul>
+                                <li><a href="{% url 'student_list' %}">Student List</a></li>
+                                {% if user.is_admin %}
+                                <li><a href="{% url 'add_student' %}">Add Student</a></li>
+                                {% endif %}
+                                {% if user.is_teacher %}
+                                <li><a href="{% url 'enter_results' %}">Enter Results</a></li>
+                                {% endif %}
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        <!-- Admin Only - Teachers Section -->
+                        {% if user.is_admin %}
+                        <li class="submenu">
+                            <a href="#"><i class="fas fa-chalkboard-teacher"></i> <span> Teachers</span> <span class="menu-arrow"></span></a>
+                            <ul>
+                                <li><a href="{% url 'teacher_list' %}">Teacher List</a></li>
+                                <li><a href="{% url 'add_teacher' %}">Add Teacher</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        <!-- Admin Only Sections -->
+                        {% if user.is_admin %}
+                        <li class="submenu">
+                            <a href="#"><i class="fas fa-building"></i> <span> Departments</span> <span class="menu-arrow"></span></a>
+                            <ul>
+                                <li><a href="{% url 'department_list' %}">Department List</a></li>
+                                <li><a href="{% url 'add_department' %}">Add Department</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="submenu">
+                            <a href="#"><i class="fas fa-book-reader"></i> <span> Subjects</span> <span class="menu-arrow"></span></a>
+                            <ul>
+                                <li><a href="{% url 'subject_list' %}">Subject List</a></li>
+                                <li><a href="{% url 'add_subject' %}">Add Subject</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="menu-title">
+                            <span>Management</span>
+                        </li>
+
+                        <li class="submenu">
+                            <a href="#"><i class="fas fa-file-invoice-dollar"></i> <span> Accounts</span> <span class="menu-arrow"></span></a>
+                            <ul>
+                                <li><a href="{% url 'fee_structure_list' %}">Fee Structure</a></li>
+                                <li><a href="{% url 'fee_collection_list' %}">Fees Collection</a></li>
+                                <li><a href="{% url 'expense_list' %}">Expenses</a></li>
+                                <li><a href="{% url 'salary_list' %}">Salary</a></li>
+                            </ul>
+                        </li>
+
+                        <li><a href="{% url 'holiday_list' %}"><i class="fas fa-holly-berry"></i> <span>Holiday</span></a></li>
+                        <li><a href="{% url 'exam_list' %}"><i class="fas fa-clipboard-list"></i> <span>Exam List</span></a></li>
+                        <li><a href="{% url 'event_list' %}"><i class="fas fa-calendar-day"></i> <span>Events</span></a></li>
+                        {% endif %}
+
+                        <!-- Student Only Sections -->
+                        {% if user.is_student %}
+                        <li class="menu-title">
+                            <span>Student Portal</span>
+                        </li>
+                        <li><a href="{% url 'my_fees' %}"><i class="fas fa-comment-dollar"></i> <span>My Fees</span></a></li>
+                        <li><a href="{% url 'exam_results' %}"><i class="fas fa-clipboard-list"></i> <span>Exam Results</span></a></li>
+                        <li><a href="{% url 'time_table' %}"><i class="fas fa-table"></i> <span>Time Table</span></a></li>
+                        <li><a href="{% url 'library' %}"><i class="fas fa-book"></i> <span>Library</span></a></li>
+                        {% endif %}
+
+                        <!-- Teacher and Admin Sections -->
+                        {% if user.is_teacher and not user.is_admin %}
+                        <li class="menu-title">
+                            <span>Resources</span>
+                        </li>
+                        <li><a href="#"><i class="fas fa-table"></i> <span>Time Table</span></a></li>
+                        <li><a href="#"><i class="fas fa-book"></i> <span>Library</span></a></li>
+                        {% endif %}
+
+                        <!-- Authentication Section - Only for non-authenticated users -->
+                        {% if not user.is_authenticated %}
+                        <li class="menu-title">
+                            <span>Authentication</span>
+                        </li>
+
+                        <li class="submenu">
+                            <a href="#"><i class="fas fa-shield-alt"></i> <span> Authentication </span> <span class="menu-arrow"></span></a>
+                            <ul>
+                                <li><a href="{% url 'login' %}">Login</a></li>
+                                <li><a href="{% url 'signup' %}">Register</a></li>
+                                <li><a href="{% url 'forgot-password' %}">Forgot Password</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {% block body %}
+        {% endblock %}
+    </div>
+
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const notiDropdown = document.querySelector('.noti-dropdown');
+            const clearAllBtn = document.querySelector('.clear-noti');
+
+            if (notiDropdown) {
+                notiDropdown.addEventListener('click', function() {
+                    const url = "{% url 'mark_notification_as_read' %}";
+                    fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            const badge = document.querySelector('.badge');
+                            if (badge) badge.remove();
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+                });
+            }
+
+            if (clearAllBtn) {
+                clearAllBtn.addEventListener('click', function() {
+                    const clearUrl = "{% url 'clear_all_notification' %}";
+                    fetch(clearUrl, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            const notificationList = document.querySelector('.notification-list');
+                            if (notificationList) notificationList.innerHTML = '<li>No new notifications</li>';
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

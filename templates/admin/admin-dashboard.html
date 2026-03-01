@@ -1,0 +1,391 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<style>
+.dashboard-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card.blue {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-card.green {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.stat-card.orange {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.stat-card.purple {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card.red {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-card.teal {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-icon {
+    font-size: 48px;
+    opacity: 0.3;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.stat-number {
+    font-size: 36px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.stat-label {
+    font-size: 14px;
+    opacity: 0.9;
+    margin: 5px 0 0 0;
+}
+
+.welcome-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.welcome-banner h2 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.welcome-banner p {
+    margin: 10px 0 0 0;
+    opacity: 0.9;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+
+.event-card, .exam-card {
+    background: white;
+    border-left: 4px solid #667eea;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.event-card:hover, .exam-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.exam-card {
+    border-left-color: #f5576c;
+}
+
+.badge-custom {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+</style>
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2><i class="fas fa-hand-sparkles"></i> Welcome Back, Admin!</h2>
+                    <p>Here's what's happening with your school today.</p>
+                </div>
+                <div class="col-md-4 text-right">
+                    <h3 style="margin: 0;">{{ unread_notification_count }}</h3>
+                    <p style="margin: 0;">New Notifications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards Row 1 -->
+        <div class="row">
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="stat-card blue">
+                    <div style="position: relative;">
+                        <h3 class="stat-number">{{ total_students }}</h3>
+                        <p class="stat-label">Total Students</p>
+                        <i class="fas fa-user-graduate stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="stat-card green">
+                    <div style="position: relative;">
+                        <h3 class="stat-number">{{ total_teachers }}</h3>
+                        <p class="stat-label">Total Teachers</p>
+                        <i class="fas fa-chalkboard-teacher stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="stat-card orange">
+                    <div style="position: relative;">
+                        <h3 class="stat-number">{{ total_departments }}</h3>
+                        <p class="stat-label">Departments</p>
+                        <i class="fas fa-building stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="stat-card purple">
+                    <div style="position: relative;">
+                        <h3 class="stat-number">{{ total_subjects }}</h3>
+                        <p class="stat-label">Subjects</p>
+                        <i class="fas fa-book stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Statistics Row 2 -->
+        <div class="row mt-3">
+            <div class="col-xl-4 col-sm-6 col-12">
+                <div class="stat-card green">
+                    <div style="position: relative;">
+                        <h3 class="stat-number">${{ total_fees_collected|floatformat:0 }}</h3>
+                        <p class="stat-label">Total Fees Collected</p>
+                        <i class="fas fa-dollar-sign stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-4 col-sm-6 col-12">
+                <div class="stat-card red">
+                    <div style="position: relative;">
+                        <h3 class="stat-number">${{ total_expenses|floatformat:0 }}</h3>
+                        <p class="stat-label">Total Expenses</p>
+                        <i class="fas fa-receipt stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-4 col-sm-6 col-12">
+                <div class="stat-card teal">
+                    <div style="position: relative;">
+                        <h3 class="stat-number">${{ total_salaries|floatformat:0 }}</h3>
+                        <p class="stat-label">Total Salaries Paid</p>
+                        <i class="fas fa-money-check-alt stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- This Month Statistics -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h5 class="section-title"><i class="fas fa-calendar-alt"></i> This Month</h5>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center p-3" style="background: #e8f5e9; border-radius: 10px;">
+                                    <h4 style="color: #43e97b; margin: 0;">${{ monthly_fees|floatformat:0 }}</h4>
+                                    <p style="margin: 5px 0 0 0; color: #666;">Fees Collected</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3" style="background: #ffebee; border-radius: 10px;">
+                                    <h4 style="color: #f5576c; margin: 0;">${{ monthly_expenses|floatformat:0 }}</h4>
+                                    <p style="margin: 5px 0 0 0; color: #666;">Expenses</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Fee Collections -->
+            <div class="col-md-6">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h5 class="section-title"><i class="fas fa-money-bill-wave"></i> Recent Fee Collections</h5>
+                        {% for fee in recent_fees %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2" style="background: #f8f9fa; border-radius: 8px;">
+                            <div>
+                                <strong>{{ fee.student.first_name }} {{ fee.student.last_name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ fee.fee_structure.get_fee_type_display }}</small>
+                            </div>
+                            <div class="text-right">
+                                <strong style="color: #43e97b;">${{ fee.amount_paid|floatformat:2 }}</strong>
+                                <br>
+                                <small class="text-muted">{{ fee.payment_date|date:"M d" }}</small>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted text-center">No recent fee collections</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Events and Exams -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h5 class="section-title"><i class="fas fa-calendar-day"></i> Upcoming Events</h5>
+                        {% for event in upcoming_events %}
+                        <div class="event-card">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ event.title }}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-map-marker-alt"></i> {{ event.location }}
+                                    </small>
+                                </div>
+                                <div class="text-right">
+                                    <span class="badge badge-custom" style="background: #667eea; color: white;">
+                                        {{ event.get_event_type_display }}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">{{ event.start_date|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted text-center">No upcoming events</p>
+                        {% endfor %}
+                        <a href="{% url 'event_list' %}" class="btn btn-sm btn-outline-primary btn-block mt-3">View All Events</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h5 class="section-title"><i class="fas fa-clipboard-list"></i> Upcoming Exams</h5>
+                        {% for exam in upcoming_exams %}
+                        <div class="exam-card">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ exam.name }}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-graduation-cap"></i> {{ exam.class_name }}
+                                    </small>
+                                </div>
+                                <div class="text-right">
+                                    <span class="badge badge-custom" style="background: #f5576c; color: white;">
+                                        {{ exam.get_exam_type_display }}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">{{ exam.start_date|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted text-center">No upcoming exams</p>
+                        {% endfor %}
+                        <a href="{% url 'exam_list' %}" class="btn btn-sm btn-outline-danger btn-block mt-3">View All Exams</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Students -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="section-title mb-0"><i class="fas fa-users"></i> Recent Students</h5>
+                            <a href="{% url 'student_list' %}" class="btn btn-sm btn-primary">View All</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Class</th>
+                                        <th>Section</th>
+                                        <th>Joining Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in recent_students %}
+                                    <tr>
+                                        <td><span class="badge badge-info">{{ student.student_id }}</span></td>
+                                        <td>
+                                            <strong>{{ student.first_name }} {{ student.last_name }}</strong>
+                                        </td>
+                                        <td>{{ student.student_class }}</td>
+                                        <td>{{ student.section }}</td>
+                                        <td>{{ student.joining_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'view_student' student.slug %}" class="btn btn-sm btn-info">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">No students found</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

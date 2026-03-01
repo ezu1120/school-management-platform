@@ -1,0 +1,364 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<style>
+.student-dashboard-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.student-dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.student-stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.student-stat-card.blue {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.student-stat-card.green {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.student-stat-card.orange {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.student-stat-card.purple {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.student-stat-icon {
+    font-size: 48px;
+    opacity: 0.3;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.student-stat-number {
+    font-size: 36px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.student-stat-label {
+    font-size: 14px;
+    opacity: 0.9;
+    margin: 5px 0 0 0;
+}
+
+.student-welcome-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.student-welcome-banner h2 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.student-welcome-banner p {
+    margin: 10px 0 0 0;
+    opacity: 0.9;
+}
+
+.quick-action-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    text-decoration: none;
+}
+
+.quick-action-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+    color: #667eea;
+}
+
+.quick-action-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.quick-action-desc {
+    font-size: 12px;
+    color: #7f8c8d;
+    margin: 5px 0 0 0;
+}
+</style>
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        
+        <!-- Welcome Banner -->
+        <div class="student-welcome-banner">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2><i class="fas fa-graduation-cap"></i> Welcome Back, {{ user.first_name }}!</h2>
+                    <p>Ready to continue your learning journey today?</p>
+                </div>
+                <div class="col-md-4 text-right">
+                    <h3 style="margin: 0;">{{ unread_notification_count }}</h3>
+                    <p style="margin: 0;">New Notifications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row">
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="student-stat-card blue">
+                    <div style="position: relative;">
+                        <h3 class="student-stat-number">6</h3>
+                        <p class="student-stat-label">My Subjects</p>
+                        <i class="fas fa-book-open student-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="student-stat-card green">
+                    <div style="position: relative;">
+                        <h3 class="student-stat-number">85%</h3>
+                        <p class="student-stat-label">Attendance</p>
+                        <i class="fas fa-calendar-check student-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="student-stat-card orange">
+                    <div style="position: relative;">
+                        <h3 class="student-stat-number">15/20</h3>
+                        <p class="student-stat-label">Tests Passed</p>
+                        <i class="fas fa-clipboard-check student-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="student-stat-card purple">
+                    <div style="position: relative;">
+                        <h3 class="student-stat-number">A-</h3>
+                        <p class="student-stat-label">Current Grade</p>
+                        <i class="fas fa-medal student-stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card student-dashboard-card">
+                    <div class="card-body">
+                        <h5 style="font-size: 20px; font-weight: 600; margin-bottom: 25px; color: #2c3e50;">
+                            <i class="fas fa-bolt"></i> Quick Actions
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-3 col-sm-6">
+                                <a href="{% url 'my_fees' %}" class="quick-action-card d-block">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <h6 class="quick-action-title">My Fees</h6>
+                                    <p class="quick-action-desc">View payment status</p>
+                                </a>
+                            </div>
+                            
+                            <div class="col-md-3 col-sm-6">
+                                <a href="{% url 'exam_results' %}" class="quick-action-card d-block">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <h6 class="quick-action-title">Exam Results</h6>
+                                    <p class="quick-action-desc">Check your scores</p>
+                                </a>
+                            </div>
+                            
+                            <div class="col-md-3 col-sm-6">
+                                <a href="{% url 'time_table' %}" class="quick-action-card d-block">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <h6 class="quick-action-title">Time Table</h6>
+                                    <p class="quick-action-desc">View class schedule</p>
+                                </a>
+                            </div>
+                            
+                            <div class="col-md-3 col-sm-6">
+                                <a href="{% url 'library' %}" class="quick-action-card d-block">
+                                    <div class="quick-action-icon">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                    <h6 class="quick-action-title">Library</h6>
+                                    <p class="quick-action-desc">Browse resources</p>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activities & Upcoming Events -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card student-dashboard-card">
+                    <div class="card-body">
+                        <h5 style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #2c3e50;">
+                            <i class="fas fa-clock"></i> Recent Activities
+                        </h5>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>Math Quiz Completed</strong>
+                                        <br>
+                                        <small class="text-muted">Score: 18/20</small>
+                                    </div>
+                                    <small class="text-muted">2 hours ago</small>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>Assignment Submitted</strong>
+                                        <br>
+                                        <small class="text-muted">English Essay</small>
+                                    </div>
+                                    <small class="text-muted">1 day ago</small>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>Fee Payment</strong>
+                                        <br>
+                                        <small class="text-muted">Monthly tuition paid</small>
+                                    </div>
+                                    <small class="text-muted">3 days ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card student-dashboard-card">
+                    <div class="card-body">
+                        <h5 style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #2c3e50;">
+                            <i class="fas fa-calendar-day"></i> Upcoming Events
+                        </h5>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>Science Fair</strong>
+                                        <br>
+                                        <small class="text-muted">Main Auditorium</small>
+                                    </div>
+                                    <span class="badge badge-primary">Mar 5</span>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>Mid Term Exams</strong>
+                                        <br>
+                                        <small class="text-muted">All subjects</small>
+                                    </div>
+                                    <span class="badge badge-warning">Mar 10</span>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>Sports Day</strong>
+                                        <br>
+                                        <small class="text-muted">School Ground</small>
+                                    </div>
+                                    <span class="badge badge-success">Mar 15</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Progress -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card student-dashboard-card">
+                    <div class="card-body">
+                        <h5 style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #2c3e50;">
+                            <i class="fas fa-chart-bar"></i> Academic Progress
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="text-center p-3" style="background: #e8f5e9; border-radius: 10px;">
+                                    <h4 style="color: #43e97b; margin: 0;">85%</h4>
+                                    <p style="margin: 5px 0 0 0; color: #666;">Overall Average</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3" style="background: #e3f2fd; border-radius: 10px;">
+                                    <h4 style="color: #2196f3; margin: 0;">92%</h4>
+                                    <p style="margin: 5px 0 0 0; color: #666;">Attendance Rate</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3" style="background: #fff3e0; border-radius: 10px;">
+                                    <h4 style="color: #ff9800; margin: 0;">15/20</h4>
+                                    <p style="margin: 5px 0 0 0; color: #666;">Assignments Done</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

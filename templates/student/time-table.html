@@ -1,0 +1,182 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<style>
+.timetable-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.timetable-header {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px 15px 0 0;
+}
+
+.day-card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.day-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.period-row {
+    padding: 15px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+}
+
+.period-row:last-child {
+    border-bottom: none;
+}
+
+.period-row:hover {
+    background-color: #f8f9fa;
+}
+
+.period-time {
+    color: #667eea;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.period-subject {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+.period-details {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.student-info-card {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+</style>
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title"><i class="fas fa-calendar-alt"></i> My Time Table</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Time Table</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Info -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="student-info-card text-center">
+                    <h4 style="margin: 0;">{{ student.first_name }} {{ student.last_name }}</h4>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9;">
+                        Student ID: {{ student.student_id }} | Class: {{ student.student_class }} | Section: {{ student.section }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timetable -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card timetable-card">
+                    <div class="timetable-header">
+                        <h5 style="margin: 0; font-size: 20px;">
+                            <i class="fas fa-clock"></i> Weekly Schedule
+                        </h5>
+                        <p style="margin: 5px 0 0 0; opacity: 0.9;">Your class timetable for {{ student.student_class }}</p>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if timetable %}
+                            {% for day, periods in timetable.items %}
+                            <div class="day-card">
+                                <div class="day-header">
+                                    <i class="fas fa-calendar-day"></i> {{ day }}
+                                </div>
+                                <div class="day-content">
+                                    {% for period in periods %}
+                                    <div class="period-row">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-2">
+                                                <div class="period-time">
+                                                    <i class="fas fa-clock"></i> {{ period.time }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="period-subject">
+                                                    <i class="fas fa-book"></i> {{ period.subject }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="period-details">
+                                                    <i class="fas fa-chalkboard-teacher"></i> {{ period.teacher }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="period-details">
+                                                    <i class="fas fa-door-open"></i> {{ period.room }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
+                            <h5 style="color: #666;">No timetable available</h5>
+                            <p class="text-muted">Your class schedule will appear here once it's published.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Note -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-info" style="border-radius: 12px; border: none;">
+                    <h6><i class="fas fa-info-circle"></i> Important Notes</h6>
+                    <ul class="mb-0">
+                        <li>Please arrive at least 5 minutes before each class</li>
+                        <li>Bring all required materials for each subject</li>
+                        <li>Check for any schedule changes or announcements</li>
+                        <li>Contact your class teacher for any timetable queries</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

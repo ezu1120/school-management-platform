@@ -1,0 +1,144 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Events</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% if user.is_admin %}{% url 'admin_dashboard' %}{% else %}{% url 'teacher_dashboard' %}{% endif %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Events</li>
+                    </ul>
+                </div>
+                {% if user.is_admin %}
+                <div class="col-auto float-right ml-auto">
+                    <a href="{% url 'add_event' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Event
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="page-header mb-4">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h5 class="card-title mb-0">All Events</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="badge badge-primary">Total: {{ events.count }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-center mb-0">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Event Title</th>
+                                        <th>Type</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                        {% if user.is_admin %}
+                                        <th class="text-right" style="min-width: 280px;">Action</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in events %}
+                                    <tr>
+                                        <td>
+                                            <h2 class="table-avatar">
+                                                <span>{{ event.title }}</span>
+                                            </h2>
+                                        </td>
+                                        <td><span class="badge badge-info">{{ event.get_event_type_display }}</span></td>
+                                        <td>{{ event.start_date|date:"M d, Y" }}</td>
+                                        <td>{{ event.end_date|date:"M d, Y" }}</td>
+                                        <td>{{ event.location }}</td>
+                                        <td>
+                                            {% if event.is_active %}
+                                                <span class="badge badge-success">Active</span>
+                                            {% else %}
+                                                <span class="badge badge-danger">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                        {% if user.is_admin %}
+                                        <td class="text-right">
+                                            <div class="actions d-flex justify-content-end">
+                                                <a href="{% url 'edit_event' event.slug %}" class="btn btn-sm btn-warning mr-2" title="Edit" style="min-width: 80px;">
+                                                    <i class="fas fa-pen"></i> Edit
+                                                </a>
+                                                <a href="#" class="btn btn-sm btn-danger" onclick="confirmDelete('{{ event.slug }}', '{{ event.title }}')" title="Delete" style="min-width: 80px;">
+                                                    <i class="fas fa-trash"></i> Delete
+                                                </a>
+                                            </div>
+                                        </td>
+                                        {% endif %}
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="{% if user.is_admin %}7{% else %}6{% endif %}" class="text-center">No events found</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_admin %}
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the event "<span id="eventName"></span>"?</p>
+                <p class="text-danger"><small>This action cannot be undone.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(slug, name) {
+    document.getElementById('eventName').textContent = name;
+    document.getElementById('deleteForm').action = "{% url 'delete_event' 'PLACEHOLDER' %}".replace('PLACEHOLDER', slug);
+    $('#deleteModal').modal('show');
+}
+</script>
+{% endif %}
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

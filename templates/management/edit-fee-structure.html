@@ -1,0 +1,83 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Edit Fee Structure</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'fee_structure_list' %}">Fee Structures</a></li>
+                        <li class="breadcrumb-item active">Edit Fee Structure</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5 class="form-title"><span>Fee Structure Information</span></h5>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Fee Type <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="fee_type" required>
+                                            <option value="">Select Fee Type</option>
+                                            <option value="tuition" {% if fee_structure.fee_type == 'tuition' %}selected{% endif %}>Tuition Fee</option>
+                                            <option value="admission" {% if fee_structure.fee_type == 'admission' %}selected{% endif %}>Admission Fee</option>
+                                            <option value="exam" {% if fee_structure.fee_type == 'exam' %}selected{% endif %}>Exam Fee</option>
+                                            <option value="library" {% if fee_structure.fee_type == 'library' %}selected{% endif %}>Library Fee</option>
+                                            <option value="transport" {% if fee_structure.fee_type == 'transport' %}selected{% endif %}>Transport Fee</option>
+                                            <option value="other" {% if fee_structure.fee_type == 'other' %}selected{% endif %}>Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Class <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="class_name" value="{{ fee_structure.class_name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Amount <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" class="form-control" name="amount" value="{{ fee_structure.amount }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Description</label>
+                                        <textarea class="form-control" name="description" rows="4">{{ fee_structure.description }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" {% if fee_structure.is_active %}checked{% endif %}>
+                                            <label class="custom-control-label" for="is_active">Active</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Update Fee Structure</button>
+                                    <a href="{% url 'fee_structure_list' %}" class="btn btn-secondary">Cancel</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<style>
+.result-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.result-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.result-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px 15px 0 0;
+}
+
+.grade-badge {
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.grade-a-plus {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+}
+
+.grade-a {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.grade-b-plus {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    color: white;
+}
+
+.grade-b {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    color: #333;
+}
+
+.subject-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-left: 4px solid #667eea;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.progress-bar-custom {
+    height: 8px;
+    border-radius: 4px;
+    background: #e9ecef;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+</style>
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title"><i class="fas fa-chart-line"></i> Exam Results</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Exam Results</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overall Performance -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="text-center p-3" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; border-radius: 12px;">
+                    <h3 style="margin: 0;">85.8%</h3>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9;">Overall Average</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3" style="background: #e3f2fd; border-radius: 12px;">
+                    <h4 style="color: #2196f3; margin: 0;">A-</h4>
+                    <p style="margin: 5px 0 0 0; color: #666;">Current Grade</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3" style="background: #e8f5e9; border-radius: 12px;">
+                    <h4 style="color: #43e97b; margin: 0;">{{ exam_results|length }}</h4>
+                    <p style="margin: 5px 0 0 0; color: #666;">Exams Taken</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3" style="background: #fff3e0; border-radius: 12px;">
+                    <h4 style="color: #ff9800; margin: 0;">3rd</h4>
+                    <p style="margin: 5px 0 0 0; color: #666;">Class Rank</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam Results -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card result-card">
+                    <div class="result-header">
+                        <h5 style="margin: 0; font-size: 20px;">
+                            <i class="fas fa-trophy"></i> Recent Exam Results
+                        </h5>
+                        <p style="margin: 5px 0 0 0; opacity: 0.9;">Your latest academic performance</p>
+                    </div>
+                    <div class="card-body">
+                        {% if exam_results %}
+                        {% for result in exam_results %}
+                        <div class="subject-card">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <h6 style="margin: 0; color: #2c3e50;">{{ result.subject }}</h6>
+                                    <small class="text-muted">{{ result.exam_name }}</small>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center">
+                                        <h5 style="margin: 0; color: #667eea;">{{ result.marks_obtained }}/{{ result.total_marks }}</h5>
+                                        <small class="text-muted">Marks</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="progress-bar-custom">
+                                        {% widthratio result.marks_obtained result.total_marks 100 as percentage %}
+                                        <div class="progress-fill" style="width: {{ percentage }}%; 
+                                            {% if percentage >= 90 %}background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+                                            {% elif percentage >= 80 %}background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                                            {% elif percentage >= 70 %}background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+                                            {% else %}background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);{% endif %}">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ percentage }}%</small>
+                                </div>
+                                <div class="col-md-2">
+                                    <span class="grade-badge 
+                                        {% if result.grade == 'A+' %}grade-a-plus
+                                        {% elif result.grade == 'A' %}grade-a
+                                        {% elif result.grade == 'B+' %}grade-b-plus
+                                        {% else %}grade-b{% endif %}">
+                                        {{ result.grade }}
+                                    </span>
+                                </div>
+                                <div class="col-md-2">
+                                    <small class="text-muted">{{ result.date|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-clipboard-list" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
+                            <h5 style="color: #666;">No exam results available yet</h5>
+                            <p class="text-muted">Your exam results will appear here once your teachers enter them.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject-wise Performance -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card result-card">
+                    <div class="card-header" style="background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+                        <h5 style="margin: 0; color: #2c3e50;">
+                            <i class="fas fa-chart-bar"></i> Subject-wise Performance
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for result in exam_results %}
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="text-center p-3" style="background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+                                    <h6 style="color: #667eea; margin-bottom: 10px;">{{ result.subject }}</h6>
+                                    {% widthratio result.marks_obtained result.total_marks 100 as percentage %}
+                                    <div style="position: relative; display: inline-block;">
+                                        <div style="width: 60px; height: 60px; border-radius: 50%; background: conic-gradient(#667eea {{ percentage }}%, #e9ecef {{ percentage }}%); display: flex; align-items: center; justify-content: center;">
+                                            <div style="width: 45px; height: 45px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center;">
+                                                <strong style="color: #2c3e50; font-size: 12px;">{{ percentage }}%</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p style="margin: 10px 0 0 0; color: #666; font-size: 12px;">Grade: {{ result.grade }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Tips -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-success" style="border-radius: 12px; border: none; background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);">
+                    <h6><i class="fas fa-lightbulb"></i> Keep it up!</h6>
+                    <p class="mb-0">You're performing well! Continue your hard work and focus on subjects where you can improve further.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

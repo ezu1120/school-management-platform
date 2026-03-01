@@ -1,0 +1,110 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Department Details</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'department_list' %}">Departments</a></li>
+                        <li class="breadcrumb-item active">Department Details</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h4 class="card-title">{{ department.name }}</h4>
+                                <hr>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="text-muted" style="width: 200px;">Department Name:</td>
+                                                <td><strong>{{ department.name }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Head of Department:</td>
+                                                <td>
+                                                    {% if department.head_of_department %}
+                                                        {{ department.head_of_department.first_name }} {{ department.head_of_department.last_name }}
+                                                    {% else %}
+                                                        <span class="text-muted">Not assigned</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Total Subjects:</td>
+                                                <td>{{ department.subjects.count }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Created Date:</td>
+                                                <td>{{ department.created_at|date:"M d, Y" }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5>Description</h5>
+                                        <p>{{ department.description|default:"No description available" }}</p>
+                                    </div>
+                                </div>
+
+                                {% if department.subjects.all %}
+                                <h4 class="card-title mt-4">Subjects in this Department</h4>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Subject Name</th>
+                                                <th>Code</th>
+                                                <th>Credits</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for subject in department.subjects.all %}
+                                            <tr>
+                                                <td>{{ subject.name }}</td>
+                                                <td><span class="badge badge-primary">{{ subject.code }}</span></td>
+                                                <td>{{ subject.credits }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% endif %}
+
+                                <div class="mt-4">
+                                    <a href="{% url 'edit_department' department.slug %}" class="btn btn-primary">
+                                        <i class="fas fa-edit"></i> Edit Department
+                                    </a>
+                                    <a href="{% url 'department_list' %}" class="btn btn-secondary ml-2">
+                                        <i class="fas fa-arrow-left"></i> Back to List
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

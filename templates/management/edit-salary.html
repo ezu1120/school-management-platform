@@ -1,0 +1,120 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Edit Salary</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'salary_list' %}">Salaries</a></li>
+                        <li class="breadcrumb-item active">Edit Salary</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5 class="form-title"><span>Salary Information</span></h5>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Teacher <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="teacher" required>
+                                            <option value="">Select Teacher</option>
+                                            {% for teacher in teachers %}
+                                            <option value="{{ teacher.id }}" {% if teacher.id == salary.teacher.id %}selected{% endif %}>{{ teacher.full_name }} - {{ teacher.employee_id }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Month <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="month" required>
+                                            <option value="">Select Month</option>
+                                            <option value="January" {% if salary.month == 'January' %}selected{% endif %}>January</option>
+                                            <option value="February" {% if salary.month == 'February' %}selected{% endif %}>February</option>
+                                            <option value="March" {% if salary.month == 'March' %}selected{% endif %}>March</option>
+                                            <option value="April" {% if salary.month == 'April' %}selected{% endif %}>April</option>
+                                            <option value="May" {% if salary.month == 'May' %}selected{% endif %}>May</option>
+                                            <option value="June" {% if salary.month == 'June' %}selected{% endif %}>June</option>
+                                            <option value="July" {% if salary.month == 'July' %}selected{% endif %}>July</option>
+                                            <option value="August" {% if salary.month == 'August' %}selected{% endif %}>August</option>
+                                            <option value="September" {% if salary.month == 'September' %}selected{% endif %}>September</option>
+                                            <option value="October" {% if salary.month == 'October' %}selected{% endif %}>October</option>
+                                            <option value="November" {% if salary.month == 'November' %}selected{% endif %}>November</option>
+                                            <option value="December" {% if salary.month == 'December' %}selected{% endif %}>December</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Year <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" name="year" min="2020" max="2030" value="{{ salary.year }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Basic Salary <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" class="form-control" name="basic_salary" value="{{ salary.basic_salary }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Allowances</label>
+                                        <input type="number" step="0.01" class="form-control" name="allowances" value="{{ salary.allowances }}">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Deductions</label>
+                                        <input type="number" step="0.01" class="form-control" name="deductions" value="{{ salary.deductions }}">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Payment Date</label>
+                                        <input type="date" class="form-control" name="payment_date" value="{% if salary.payment_date %}{{ salary.payment_date|date:'Y-m-d' }}{% endif %}">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Payment Status <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="payment_status" required>
+                                            <option value="pending" {% if salary.payment_status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="processing" {% if salary.payment_status == 'processing' %}selected{% endif %}>Processing</option>
+                                            <option value="paid" {% if salary.payment_status == 'paid' %}selected{% endif %}>Paid</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Remarks</label>
+                                        <textarea class="form-control" name="remarks" rows="3">{{ salary.remarks }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Update Salary</button>
+                                    <a href="{% url 'salary_list' %}" class="btn btn-secondary">Cancel</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Edit Fee Collection</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'fee_collection_list' %}">Fee Collections</a></li>
+                        <li class="breadcrumb-item active">Edit Fee Collection</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5 class="form-title"><span>Fee Collection Information</span></h5>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Student <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="student" required>
+                                            <option value="">Select Student</option>
+                                            {% for student in students %}
+                                            <option value="{{ student.id }}" {% if student.id == fee_collection.student.id %}selected{% endif %}>{{ student.first_name }} {{ student.last_name }} - {{ student.student_class }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Fee Structure <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="fee_structure" required>
+                                            <option value="">Select Fee Structure</option>
+                                            {% for fee in fee_structures %}
+                                            <option value="{{ fee.id }}" {% if fee.id == fee_collection.fee_structure.id %}selected{% endif %}>{{ fee.get_fee_type_display }} - {{ fee.class_name }} (${{ fee.amount }})</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Amount Paid <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" class="form-control" name="amount_paid" value="{{ fee_collection.amount_paid }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Payment Date <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" name="payment_date" value="{{ fee_collection.payment_date|date:'Y-m-d' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Payment Method <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="payment_method" required>
+                                            <option value="">Select Method</option>
+                                            <option value="cash" {% if fee_collection.payment_method == 'cash' %}selected{% endif %}>Cash</option>
+                                            <option value="card" {% if fee_collection.payment_method == 'card' %}selected{% endif %}>Card</option>
+                                            <option value="bank_transfer" {% if fee_collection.payment_method == 'bank_transfer' %}selected{% endif %}>Bank Transfer</option>
+                                            <option value="online" {% if fee_collection.payment_method == 'online' %}selected{% endif %}>Online Payment</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Payment Status <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="payment_status" required>
+                                            <option value="paid" {% if fee_collection.payment_status == 'paid' %}selected{% endif %}>Paid</option>
+                                            <option value="pending" {% if fee_collection.payment_status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="partial" {% if fee_collection.payment_status == 'partial' %}selected{% endif %}>Partial</option>
+                                            <option value="overdue" {% if fee_collection.payment_status == 'overdue' %}selected{% endif %}>Overdue</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Receipt Number <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="receipt_number" value="{{ fee_collection.receipt_number }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Remarks</label>
+                                        <textarea class="form-control" name="remarks" rows="3">{{ fee_collection.remarks }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Update Fee Collection</button>
+                                    <a href="{% url 'fee_collection_list' %}" class="btn btn-secondary">Cancel</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

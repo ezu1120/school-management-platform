@@ -1,0 +1,145 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Teacher Details</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% if user.is_admin %}{% url 'admin_dashboard' %}{% else %}{% url 'teacher_dashboard' %}{% endif %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'teacher_list' %}">Teachers</a></li>
+                        <li class="breadcrumb-item active">Teacher Details</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                <div class="profile-img-wrap">
+                                    {% if teacher.profile_image %}
+                                    <img class="inline-block" src="{{ teacher.profile_image.url }}" alt="Teacher" style="width: 200px; height: 200px; object-fit: cover; border-radius: 10px;">
+                                    {% else %}
+                                    <img class="inline-block" src="{% static 'assets/img/profiles/avatar-01.jpg' %}" alt="Teacher" style="width: 200px; height: 200px; object-fit: cover; border-radius: 10px;">
+                                    {% endif %}
+                                </div>
+                                <div class="mt-3">
+                                    <h4>{{ teacher.full_name }}</h4>
+                                    <p class="text-muted">{{ teacher.employee_id }}</p>
+                                    {% if teacher.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <h4 class="card-title">Personal Information</h4>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="text-muted">Full Name:</td>
+                                                <td>{{ teacher.user.first_name }} {{ teacher.user.last_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Email:</td>
+                                                <td>{{ teacher.user.email }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Phone:</td>
+                                                <td>{{ teacher.phone }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Employee ID:</td>
+                                                <td>{{ teacher.employee_id }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="text-muted">Department:</td>
+                                                <td>
+                                                    {% if teacher.department %}
+                                                        {{ teacher.department.name }}
+                                                    {% else %}
+                                                        <span class="text-muted">Not assigned</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Qualification:</td>
+                                                <td>{{ teacher.qualification }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Experience:</td>
+                                                <td>{{ teacher.experience_years }} years</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Joining Date:</td>
+                                                <td>{{ teacher.joining_date|date:"M d, Y" }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <h4 class="card-title mt-4">Address</h4>
+                                <p>{{ teacher.address }}</p>
+
+                                {% if teacher.subjects.all %}
+                                <h4 class="card-title mt-4">Subjects Teaching</h4>
+                                <div class="row">
+                                    {% for subject in teacher.subjects.all %}
+                                    <div class="col-md-4 mb-2">
+                                        <div class="card bg-light">
+                                            <div class="card-body p-2">
+                                                <h6 class="mb-0">{{ subject.name }}</h6>
+                                                <small class="text-muted">{{ subject.code }} - {{ subject.credits }} credits</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+
+                                {% if user.is_admin %}
+                                <div class="mt-4">
+                                    <a href="{% url 'edit_teacher' teacher.slug %}" class="btn btn-primary">
+                                        <i class="fas fa-edit"></i> Edit Teacher
+                                    </a>
+                                    <a href="{% url 'teacher_list' %}" class="btn btn-secondary ml-2">
+                                        <i class="fas fa-arrow-left"></i> Back to List
+                                    </a>
+                                </div>
+                                {% else %}
+                                <div class="mt-4">
+                                    <a href="{% url 'teacher_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left"></i> Back to List
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

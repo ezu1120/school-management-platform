@@ -1,0 +1,213 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<style>
+.fee-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.fee-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.fee-header {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px 15px 0 0;
+}
+
+.fee-summary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.payment-status {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-paid {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-overdue {
+    background: #f8d7da;
+    color: #721c24;
+}
+</style>
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title"><i class="fas fa-dollar-sign"></i> My Fees</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">My Fees</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fee Summary -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="fee-summary text-center">
+                    <h3 style="margin: 0; font-size: 32px;">${{ total_paid|floatformat:2 }}</h3>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9;">Total Paid</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3" style="background: #e8f5e9; border-radius: 12px;">
+                    <h4 style="color: #43e97b; margin: 0;">{{ fee_collections.count }}</h4>
+                    <p style="margin: 5px 0 0 0; color: #666;">Payments Made</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3" style="background: #e3f2fd; border-radius: 12px;">
+                    <h4 style="color: #2196f3; margin: 0;">{{ student.student_class }}</h4>
+                    <p style="margin: 5px 0 0 0; color: #666;">Current Class</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card fee-card">
+                    <div class="fee-header">
+                        <h5 style="margin: 0; font-size: 20px;">
+                            <i class="fas fa-history"></i> Payment History
+                        </h5>
+                        <p style="margin: 5px 0 0 0; opacity: 0.9;">Your fee payment records</p>
+                    </div>
+                    <div class="card-body">
+                        {% if fee_collections %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Receipt No.</th>
+                                        <th>Fee Type</th>
+                                        <th>Amount</th>
+                                        <th>Payment Date</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fee in fee_collections %}
+                                    <tr>
+                                        <td><strong>{{ fee.receipt_number }}</strong></td>
+                                        <td>
+                                            <span class="badge badge-info">{{ fee.fee_structure.get_fee_type_display }}</span>
+                                        </td>
+                                        <td><strong>${{ fee.amount_paid|floatformat:2 }}</strong></td>
+                                        <td>{{ fee.payment_date|date:"M d, Y" }}</td>
+                                        <td>{{ fee.get_payment_method_display }}</td>
+                                        <td>
+                                            {% if fee.payment_status == 'paid' %}
+                                                <span class="payment-status status-paid">Paid</span>
+                                            {% elif fee.payment_status == 'pending' %}
+                                                <span class="payment-status status-pending">Pending</span>
+                                            {% else %}
+                                                <span class="payment-status status-overdue">{{ fee.get_payment_status_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-receipt" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
+                            <h5 style="color: #666;">No payment records found</h5>
+                            <p class="text-muted">Your fee payments will appear here once processed.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fee Structure -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card fee-card">
+                    <div class="card-header" style="background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+                        <h5 style="margin: 0; color: #2c3e50;">
+                            <i class="fas fa-list-alt"></i> Fee Structure for {{ student.student_class }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if fee_structures %}
+                        <div class="row">
+                            {% for fee in fee_structures %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card" style="border: 1px solid #e9ecef; border-radius: 8px;">
+                                    <div class="card-body text-center">
+                                        <h6 style="color: #667eea; margin-bottom: 10px;">{{ fee.get_fee_type_display }}</h6>
+                                        <h4 style="color: #2c3e50; margin: 0;">${{ fee.amount|floatformat:2 }}</h4>
+                                        {% if fee.description %}
+                                        <p class="text-muted mt-2" style="font-size: 12px;">{{ fee.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-info-circle" style="font-size: 48px; color: #ddd; margin-bottom: 15px;"></i>
+                            <h6 style="color: #666;">No fee structure found for your class</h6>
+                            <p class="text-muted">Please contact the administration for fee information.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-info" style="border-radius: 12px; border: none;">
+                    <h6><i class="fas fa-info-circle"></i> Need Help?</h6>
+                    <p class="mb-0">For any fee-related queries, please contact the accounts office or visit the administration desk.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+</html>
+
+{% endblock %}

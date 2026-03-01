@@ -1,0 +1,186 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="page-wrapper">
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="page-title">Enter Result</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'teacher_dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'enter_results' %}">Enter Results</a></li>
+                        <li class="breadcrumb-item active">{{ student.first_name }} {{ student.last_name }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Info Card -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center">
+                                {% if student.student_image %}
+                                <img src="{{ student.student_image.url }}" alt="Student" class="rounded-circle" style="width: 100px; height: 100px; border: 3px solid white;">
+                                {% else %}
+                                <div class="rounded-circle" style="width: 100px; height: 100px; background: white; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-user" style="font-size: 48px; color: #667eea;"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-10">
+                                <h4 style="margin: 0; color: white;">{{ student.first_name }} {{ student.last_name }}</h4>
+                                <p style="margin: 5px 0 0 0; opacity: 0.9;">
+                                    Student ID: {{ student.student_id }} | Class: {{ student.student_class }} | Section: {{ student.section }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Entry Form -->
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        {% if not exams %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>No Exams Available</strong><br>
+                            There are no exams in the system yet. Please ask an administrator to create exams before entering results.
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'enter_results' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Student List
+                            </a>
+                        </div>
+                        {% elif not subjects %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>No Subjects Available</strong><br>
+                            There are no subjects in the system yet. Please ask an administrator to create subjects before entering results.
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'enter_results' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Student List
+                            </a>
+                        </div>
+                        {% else %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5 class="form-title"><span>Result Information</span></h5>
+                                </div>
+                                
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Exam <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="exam" required>
+                                            <option value="">Select Exam</option>
+                                            {% for exam in exams %}
+                                            <option value="{{ exam.id }}">{{ exam.name }} - {{ exam.get_exam_type_display }} ({{ exam.start_date|date:"M d, Y" }})</option>
+                                            {% endfor %}
+                                        </select>
+                                        {% if no_class_exams %}
+                                        <small class="form-text text-warning">
+                                            <i class="fas fa-exclamation-triangle"></i> No exams found for class "{{ student.student_class }}". Showing all exams.
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Subject <span class="text-danger">*</span></label>
+                                        <select class="form-control" name="subject" required>
+                                            <option value="">Select Subject</option>
+                                            {% for subject in subjects %}
+                                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Marks Obtained <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" class="form-control" name="marks_obtained" placeholder="e.g., 85" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Total Marks <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" class="form-control" name="total_marks" placeholder="e.g., 100" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 col-sm-6">
+                                    <div class="form-group">
+                                        <label>Grade</label>
+                                        <select class="form-control" name="grade">
+                                            <option value="">Select Grade</option>
+                                            <option value="A+">A+ (90-100)</option>
+                                            <option value="A">A (80-89)</option>
+                                            <option value="B+">B+ (70-79)</option>
+                                            <option value="B">B (60-69)</option>
+                                            <option value="C+">C+ (50-59)</option>
+                                            <option value="C">C (40-49)</option>
+                                            <option value="D">D (30-39)</option>
+                                            <option value="F">F (Below 30)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Remarks</label>
+                                        <textarea class="form-control" name="remarks" rows="3" placeholder="Optional remarks about student performance"></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Save Result
+                                    </button>
+                                    <a href="{% url 'enter_results' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Grade Reference -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-info" style="border-radius: 12px; border: none;">
+                    <h6><i class="fas fa-info-circle"></i> Grading Scale Reference</h6>
+                    <div class="row">
+                        <div class="col-md-3">A+ (90-100) - Excellent</div>
+                        <div class="col-md-3">A (80-89) - Very Good</div>
+                        <div class="col-md-3">B+ (70-79) - Good</div>
+                        <div class="col-md-3">B (60-69) - Above Average</div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-3">C+ (50-59) - Average</div>
+                        <div class="col-md-3">C (40-49) - Below Average</div>
+                        <div class="col-md-3">D (30-39) - Poor</div>
+                        <div class="col-md-3">F (Below 30) - Fail</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
